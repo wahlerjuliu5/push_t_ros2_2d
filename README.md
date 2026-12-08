@@ -3,6 +3,9 @@
 The Push-T task in ROS 2: push a T-shaped block onto a goal pose with a round pusher.
 The ROS package inside is called `push_t_pkg`.
 Physics run in pymunk, the window in pygame, and scoring with shapely.
+## Demo
+
+![Push-T demo](media/push_t_demo.gif)
 
 ## Nodes
 
