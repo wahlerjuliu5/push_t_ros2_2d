@@ -1,46 +1,48 @@
-# push_t_pkg
+# push_t_ros2_2d
 
 The Push-T task in ROS 2: push a T-shaped block onto a goal pose with a round pusher.
+The ROS package inside is called `push_t_pkg`.
 Physics run in pymunk, the window in pygame, and scoring with shapely.
 
 ## Nodes
 
 ```mermaid
 flowchart LR
-    client([client])
-    sim([sim])
-    task([task])
+    client("<b> client </b><br><small> pygame window</small>")
+    sim("<b> sim </b><br><small> pymunk physics</small>")
+    task("<b> task </b><br><small> coverage scoring</small>")
 
-    target["/target<br>Point"]
-    pusher_pos["/pusher_pos<br>Point"]
-    t_pos["/t_pos<br>Point"]
-    t_angle["/t_angle<br>Float32"]
-    coverage["/coverage<br>Float32"]
+    client -- "/target<i> Point </i>" --> sim
+    sim -- "/pusher_pos<i> Point </i><br>/t_pose<i> Pose </i>" --> client
+    sim -- "/t_pose<i> Pose </i>" --> task
+    task -- "/coverage<i> Float32 </i>" --> client
 
-    client --> target --> sim
-    sim --> pusher_pos & t_pos & t_angle
-    pusher_pos & t_pos & t_angle --> client
-    t_pos & t_angle --> task
-    task --> coverage --> client
+    classDef ros fill:#E26D5A,stroke:#F5B700,stroke-width:2px,color:#fff
+    class client,sim,task ros
+    linkStyle default stroke:#8EA4D2,stroke-width:2px
 ```
 
-Rounded shapes are nodes, boxes are topics (with their message type).
-
-- **sim**: headless physics at 60 Hz. A PD controller drives the pusher toward `/target`.
+- **sim**: headless physics at 60 Hz. A PD controller drives the pusher toward `/target`,
+  clamped to the play area. The `/reset` service starts a new random episode.
   Parameter: `dt` (default `1/60`).
 - **client**: pygame window. Publishes the mouse position as the target and draws the
   goal, the T and the pusher.
-- **task**: computes how much of the goal the T covers (0 to 1).
+- **task**: scores every new T pose: how much of the goal the T covers (0 to 1).
+  Also publishes `/solved` (`Bool`); at 95% it calls the sim's `/reset` service.
+
+Reset by hand with `ros2 service call /reset std_srvs/srv/Trigger`.
 
 ## Requirements
 
-ROS 2 with `rclpy`, `geometry_msgs` and `std_msgs`, plus these Python packages:
+ROS 2 with `rclpy`, `geometry_msgs`, `std_msgs` and `std_srvs`, plus these Python packages:
 
 ```bash
 pip install --user --break-system-packages pymunk pygame shapely
 ```
 
 ## Build and run
+
+Clone this repo into `~/ros2_ws/src`, then:
 
 ```bash
 cd ~/ros2_ws
@@ -56,4 +58,4 @@ ros2 run push_t_pkg task
 ros2 run push_t_pkg client
 ```
 
-Move the mouse in the window to push the T onto the grey goal.
+Move the mouse in the window to push the red T onto the blue goal.

@@ -73,3 +73,11 @@ def coverage(t_pos, t_angle, goal_pos, goal_angle):
     goal = t_shape(goal_pos, goal_angle)
     overlap = t.intersection(goal).area
     return overlap / goal.area
+
+
+def angle_to_quaternion(angle):   # rotation about z only: returns (z, w)
+    return math.sin(angle / 2), math.cos(angle / 2)
+
+
+def quaternion_to_angle(z, w):
+    return 2 * math.atan2(z, w)
